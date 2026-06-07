@@ -1,0 +1,335 @@
+# Documentation and Project Delivery Requirements
+
+The final project must be production-quality from a learning perspective.
+
+Do not only generate source code.
+
+Generate all supporting files and documentation needed for another developer to clone the repository and run the project successfully.
+
+---
+
+## Requirements File
+
+Create a complete `requirements.txt`.
+
+Include all dependencies used by the project.
+
+Example categories:
+
+* OpenAI SDK
+* ChromaDB
+* Streamlit
+* python-dotenv
+* PyMuPDF
+* python-docx
+* pandas
+* numpy
+* tiktoken
+* requests
+* markdown parsers
+* logging dependencies
+
+Requirements must be pinned to stable versions.
+
+Example:
+
+```txt
+openai==x.x.x
+chromadb==x.x.x
+streamlit==x.x.x
+python-dotenv==x.x.x
+```
+
+Do not leave dependency versions unspecified.
+
+---
+
+## README.md
+
+Generate a complete README.md.
+
+The README should contain:
+
+### Project Overview
+
+Explain:
+
+* What RAG is
+* How this project works
+* What technologies are used
+
+---
+
+### Architecture Diagram
+
+Include a text-based architecture diagram.
+
+Example:
+
+```text
+Documents
+    ↓
+Document Loader
+    ↓
+Chunking
+    ↓
+Embedding API
+    ↓
+ChromaDB
+    ↓
+Retriever
+    ↓
+Prompt Builder
+    ↓
+OpenAI LLM
+    ↓
+Answer + Sources
+```
+
+---
+
+### Folder Structure
+
+Explain every folder and file.
+
+Example:
+
+```text
+rag_project/
+├── app.py
+├── ingest.py
+├── embed.py
+...
+```
+
+Include a short description of each component.
+
+---
+
+### Installation Guide
+
+Include step-by-step instructions.
+
+Example:
+
+#### Create Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Mac/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+---
+
+#### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### Environment Variables
+
+Explain how to create a `.env` file.
+
+Example:
+
+```env
+OPENAI_API_KEY=your_api_key
+CHROMA_COLLECTION=pdf_rag_demo
+TOP_K=5
+```
+
+Explain what each variable does.
+
+---
+
+### Running the Application
+
+CLI mode:
+
+```bash
+python app.py
+```
+
+Streamlit mode:
+
+```bash
+streamlit run app.py
+```
+
+---
+
+### Example Workflow
+
+Provide a complete example.
+
+1. Upload a PDF
+2. Create embeddings
+3. Store vectors
+4. Ask a question
+5. Retrieve context
+6. Generate answer
+
+---
+
+### Sample Questions
+
+Provide at least 10 example questions.
+
+Examples:
+
+* Summarize this document.
+* What are the main findings?
+* What limitations are discussed?
+* Compare sections 2 and 4.
+
+---
+
+### Troubleshooting Section
+
+Common issues:
+
+#### Missing API Key
+
+Error:
+
+```text
+OPENAI_API_KEY not found
+```
+
+Solution:
+
+Check `.env` file.
+
+---
+
+#### ChromaDB Errors
+
+Explain common fixes.
+
+---
+
+#### PDF Parsing Issues
+
+Explain common fixes.
+
+---
+
+#### API Rate Limits
+
+Explain common fixes.
+
+---
+
+### Future Improvements
+
+Document possible extensions:
+
+* Hybrid search
+* Re-ranking
+* Multi-query retrieval
+* Agentic RAG
+* Web search integration
+* Local models
+* Evaluation with RAGAS
+
+---
+
+## Setup Script
+
+Generate a setup script.
+
+Examples:
+
+### Windows
+
+```bat
+setup.bat
+```
+
+### Mac/Linux
+
+```bash
+setup.sh
+```
+
+The script should:
+
+1. Create virtual environment
+2. Activate environment
+3. Install dependencies
+4. Create required folders
+5. Validate configuration
+
+---
+
+## Example Files
+
+Include:
+
+### .env.example
+
+```env
+OPENAI_API_KEY=
+CHROMA_COLLECTION=pdf_rag_demo
+TOP_K=5
+```
+
+### sample_documents/
+
+Provide example documents or placeholders.
+
+---
+
+## Code Quality
+
+The generated code must include:
+
+* Type hints
+* Docstrings
+* Comments explaining important logic
+* Modular architecture
+* Logging
+* Error handling
+
+Follow Python best practices.
+
+---
+
+## Final Deliverables
+
+Generate:
+
+* Source code
+* requirements.txt
+* README.md
+* .env.example
+* setup.sh
+* setup.bat
+* project folder structure
+* sample data folder
+* logging configuration
+* configuration module
+
+The repository should be runnable immediately after:
+
+```bash
+pip install -r requirements.txt
+```
+
+and configuration of the `.env` file.
+
+The goal is to produce a complete educational RAG project that demonstrates document ingestion, embeddings, vector databases, retrieval, prompt construction, OpenAI API integration, and answer generation while following good software engineering practices.

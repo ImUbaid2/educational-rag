@@ -1,0 +1,2 @@
+"""Educational RAG project package."""
+
