@@ -47,10 +47,20 @@ def run_cli() -> None:
     print("RAG Assistant")
     print("Type a question and press Enter. Type 'exit' to quit.")
     while True:
+        sources = pipeline.vector_store.source_summary()
+        if sources:
+            print("\nIndexed documents:")
+            for index, source in enumerate(sources, start=1):
+                print(f"{index}. {source['file_name']} ({source['chunks']} chunks)")
+        else:
+            print("\nNo documents have been indexed yet. Ingest documents before asking questions.")
+
         question = input("\nQuestion: ").strip()
         if question.lower() in {"exit", "quit"}:
             break
-        result = pipeline.answer(question)
+
+        selected_source = _select_cli_source(sources)
+        result = pipeline.answer(question, source=selected_source)
         print(f"\nAnswer:\n{result.answer}")
         if result.sources:
             print("\nSources:")
@@ -98,7 +108,7 @@ def run_streamlit() -> None:
         _render_chat_settings(base_settings.chat_model)
 
     with ask_tab:
-        _render_question_answering(runtime_settings)
+        _render_question_answering(runtime_settings, vector_store)
 
 
 def _initialize_state(settings: Settings) -> None:
@@ -364,24 +374,36 @@ def _render_chat_settings(default_model: str) -> None:
     )
 
 
-def _render_question_answering(settings: Settings) -> None:
+def _render_question_answering(settings: Settings, vector_store: VectorStore) -> None:
     """Render the question-answering interface."""
 
     st.subheader("Ask Documents")
-    st.write("Ask questions after creating embeddings. Answers are generated from retrieved document chunks.")
+    st.write("Choose the document first, then ask a question. Retrieval is limited to that document.")
+
+    sources = vector_store.source_summary()
+    if not sources:
+        st.info("No documents indexed yet. Upload documents in the Knowledge Base tab first.")
+        return
+
+    source_options = {
+        _source_option_label(index, source): str(source["source"])
+        for index, source in enumerate(sources, start=1)
+    }
+    selected_source_label = st.selectbox("Which document is this question about?", list(source_options))
+    selected_source = source_options[selected_source_label]
 
     selected_example = st.selectbox("Example questions", ["Write my own question"] + EXAMPLE_QUESTIONS)
     default_question = "" if selected_example == "Write my own question" else selected_example
     question = st.text_area("Question", value=default_question, height=120)
 
-    ask_clicked = st.button("Ask Knowledge Base", type="primary", disabled=not question.strip())
+    ask_clicked = st.button("Ask Selected Document", type="primary", disabled=not question.strip())
     if not ask_clicked:
         return
 
     with st.spinner("Retrieving context and generating an answer..."):
         try:
             pipeline = RagPipeline(settings)
-            result = pipeline.answer(question)
+            result = pipeline.answer(question, source=selected_source)
         except ProviderApiError as exc:
             st.error(str(exc))
             st.info("After editing .env, stop Streamlit with Ctrl+C and start it again with `streamlit run app.py`.")
@@ -403,6 +425,31 @@ def _render_question_answering(settings: Settings) -> None:
         distance = "unknown" if source.distance is None else f"{source.distance:.4f}"
         with st.expander(f"{index}. {file_name} - chunk {chunk_index} - distance {distance}"):
             st.write(source.text)
+
+
+def _source_option_label(index: int, source: dict[str, Any]) -> str:
+    """Build a readable numbered source option for the UI."""
+
+    file_name = str(source.get("file_name", "unknown"))
+    chunks = source.get("chunks", 0)
+    return f"{index}. {file_name} ({chunks} chunks)"
+
+
+def _select_cli_source(sources: list[dict[str, Any]]) -> str | None:
+    """Ask the CLI user which indexed document the question targets."""
+
+    if not sources:
+        return None
+    while True:
+        selected = input("Document number for this question: ").strip()
+        try:
+            index = int(selected)
+        except ValueError:
+            print("Enter one of the document numbers shown above.")
+            continue
+        if 1 <= index <= len(sources):
+            return str(sources[index - 1]["source"])
+        print("Enter one of the document numbers shown above.")
 
 
 def _label_for_model(options: dict[str, str], model: str) -> str:

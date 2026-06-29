@@ -26,7 +26,7 @@ class RagPipeline:
         self.vector_store = VectorStore(settings.chroma_persist_dir, settings.chroma_collection)
         self.client = Mistral(api_key=settings.mistral_api_key)
 
-    def answer(self, question: str) -> RagAnswer:
+    def answer(self, question: str, source: str | None = None) -> RagAnswer:
         """Answer a question using retrieved document context."""
 
         if not question.strip():
@@ -34,9 +34,14 @@ class RagPipeline:
 
         logger.info("Answering question: %s", question)
         query_embedding = self.embeddings.embed_texts([question])[0]
-        sources = self.vector_store.query(query_embedding, self.settings.top_k)
+        sources = self.vector_store.query(query_embedding, self.settings.top_k, source=source)
 
         if not sources:
+            if source:
+                return RagAnswer(
+                    answer="No matching chunks were found for the selected document.",
+                    sources=[],
+                )
             return RagAnswer(
                 answer="No documents have been indexed yet. Ingest documents before asking questions.",
                 sources=[],

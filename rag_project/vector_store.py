@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
+from chromadb.config import Settings
 
 from rag_project.models import Chunk, RetrievedChunk
 
@@ -19,7 +20,10 @@ class VectorStore:
 
     def __init__(self, persist_dir: str, collection_name: str) -> None:
         Path(persist_dir).mkdir(parents=True, exist_ok=True)
-        self.client = chromadb.PersistentClient(path=persist_dir)
+        self.client = chromadb.PersistentClient(
+            path=persist_dir,
+            settings=Settings(anonymized_telemetry=False),
+        )
         self.collection = self.client.get_or_create_collection(name=collection_name)
 
     def add_chunks(self, chunks: list[Chunk], embeddings: list[list[float]]) -> None:
@@ -39,14 +43,22 @@ class VectorStore:
             embeddings=embeddings,
         )
 
-    def query(self, query_embedding: list[float], top_k: int) -> list[RetrievedChunk]:
+    def query(
+        self,
+        query_embedding: list[float],
+        top_k: int,
+        source: str | None = None,
+    ) -> list[RetrievedChunk]:
         """Retrieve the most relevant chunks for a query embedding."""
 
-        result = self.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=top_k,
-            include=["documents", "metadatas", "distances"],
-        )
+        query_args: dict[str, Any] = {
+            "query_embeddings": [query_embedding],
+            "n_results": top_k,
+            "include": ["documents", "metadatas", "distances"],
+        }
+        if source:
+            query_args["where"] = {"source": source}
+        result = self.collection.query(**query_args)
 
         documents = result.get("documents", [[]])[0]
         metadatas = result.get("metadatas", [[]])[0]
